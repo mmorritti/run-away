@@ -2,8 +2,8 @@
 const $=id=>document.getElementById(id), phases=[['Cammina',30],['Corri piano',20],['Recupera camminando',30]];let i=0,end=0,left=30,running=false,active=false,watch=null,lock=null,meters=0,last=null,audio=null,warn=false;
 function playback(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}} playback();
 const clips={'Cammina':'walk','Corri piano':'run','Recupera camminando':'recover','Pausa':'pause','Test completato':'done','Test terminato':'stop','Benvenuto in Run Away. La voce italiana è attiva.':'test'};
-const player=new Audio();player.preload='auto';
-function playClip(name){playback();player.pause();player.src='./audio/'+name+'.mp3';player.play().catch(()=>{$('wake').textContent='Audio non disponibile: riprova dopo il caricamento'})}
+const player=new Audio();player.preload='auto';const urls={};for(const name of [...Object.values(clips),'beep'])fetch('./audio/'+name+'.mp3').then(r=>{if(!r.ok||!r.headers.get('content-type')?.includes('audio'))throw Error('Missing audio');return r.blob()}).then(b=>{urls[name]=URL.createObjectURL(b)}).catch(()=>{});
+function playClip(name){playback();player.pause();player.src=urls[name]||'./audio/'+name+'.mp3';player.play().catch(()=>{$('wake').textContent='Audio non disponibile: riprova dopo il caricamento'})}
 function speak(t){if(clips[t])playClip(clips[t])}
 function beep(){playClip('beep')}
 async function wake(){try{lock=await navigator.wakeLock.request('screen');$('wake').textContent='Schermo mantenuto attivo';lock.addEventListener('release',()=>{$('wake').textContent='Blocco schermo non attivo'})}catch{$('wake').textContent='Wake Lock non disponibile'}}
